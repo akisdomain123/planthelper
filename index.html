@@ -406,62 +406,637 @@
   <script>
     // 1. Example plant data
     // Your QR code should contain one of these keys, e.g. "snake-plant"
-    const PLANT_DATA = {
-      "snake-plant": {
-        name: "Snake Plant",
-        summary: "Super hardy plant that thrives on low maintenance.",
-        sunlight: {
-          text: "Bright, indirect light is ideal, but snake plants tolerate low light. Avoid harsh midday sun through glass.",
-          tags: ["Low–medium light", "Bright indirect ok"]
-        },
-        placement: {
-          indoorOutdoor: "Indoor",
-          water: "Water lightly every 2–3 weeks. Let the soil dry out completely between waterings. In winter, reduce even more.",
-          tags: ["Indoor", "Drought tolerant", "Do not overwater"]
-        },
-        soil: {
-          text: "Well-draining, sandy or cactus potting mix. Make sure the pot has a drainage hole.",
-          tags: ["Cactus mix", "Good drainage"],
-          manure: "Use a balanced liquid fertilizer at half strength once a month during growing season (spring/summer)."
-        }
-      },
-      "money-plant": {
-        name: "Money Plant (Pothos)",
-        summary: "Fast-growing trailing vine, very forgiving and beginner friendly.",
-        sunlight: {
-          text: "Prefers bright, indirect light. Can survive in low light but growth will slow and variegation may fade.",
-          tags: ["Bright indirect", "Low light tolerant"]
-        },
-        placement: {
-          indoorOutdoor: "Indoor",
-          water: "Water once a week or when top 2–3 cm of soil feels dry. Do not let the plant sit in standing water.",
-          tags: ["Indoor", "Weekly watering"]
-        },
-        soil: {
-          text: "Rich, well-draining general-purpose potting soil with some coco peat/perlite for aeration.",
-          tags: ["Potting mix", "Coco peat", "Perlite"],
-          manure: "Organic vermicompost or seaweed fertilizer once a month in the growing season."
-        }
-      },
-      "areca-palm": {
-        name: "Areca Palm",
-        summary: "Air-purifying palm that loves bright filtered light and consistent moisture.",
-        sunlight: {
-          text: "Bright, filtered light. Avoid direct harsh afternoon sun which can scorch leaves.",
-          tags: ["Bright filtered", "No harsh sun"]
-        },
-        placement: {
-          indoorOutdoor: "Indoor / Semi-shade outdoor",
-          water: "Water 2–3 times a week in warm months, keeping soil lightly moist but not soggy. Reduce in cooler months.",
-          tags: ["Indoor or shaded outdoor", "Moist but not soggy"]
-        },
-        soil: {
-          text: "Loose, well-draining soil rich in organic matter. Mix garden soil, coco peat, and compost.",
-          tags: ["Garden soil", "Coco peat", "Compost"],
-          manure: "Organic manure or compost every 45–60 days during active growth."
-        }
-      }
-    };
+ const PLANT_DATA = {
+  "snake-plant": {
+    name: "Snake Plant",
+    summary: "Super hardy plant that thrives on low maintenance.",
+    sunlight: {
+      text: "Bright, indirect light is ideal, but snake plants tolerate low light. Avoid harsh midday sun through glass.",
+      tags: ["Low–medium light", "Bright indirect ok"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water lightly every 2–3 weeks. Let the soil dry out completely between waterings. In winter, reduce even more.",
+      tags: ["Indoor", "Drought tolerant", "Do not overwater"]
+    },
+    soil: {
+      text: "Well-draining, sandy or cactus potting mix. Make sure the pot has a drainage hole.",
+      tags: ["Cactus mix", "Good drainage"],
+      manure: "Use a balanced liquid fertilizer at half strength once a month during growing season (spring/summer)."
+    }
+  },
+
+  "tulsi": {
+    name: "Tulsi (Holy Basil)",
+    summary: "Sacred aromatic herb widely grown in Indian homes for worship and medicinal use.",
+    sunlight: {
+      text: "Needs at least 3–4 hours of direct sunlight daily. Can tolerate light afternoon shade in very hot regions.",
+      tags: ["Full sun", "Some afternoon shade ok"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor / Sunny balcony",
+      water: "Water 2–3 times a week or whenever the top soil feels dry. Do not let the soil stay soggy.",
+      tags: ["Outdoor pot", "Regular watering", "Avoid waterlogging"]
+    },
+    soil: {
+      text: "Light, well-draining soil rich in compost. Avoid heavy clay that stays wet for long.",
+      tags: ["Garden soil + compost", "Good drainage"],
+      manure: "Add a handful of organic compost or vermicompost every 3–4 weeks during growing season."
+    }
+  },
+
+  "money-plant": {
+    name: "Money Plant (Pothos)",
+    summary: "Fast-growing trailing vine, very forgiving and beginner friendly.",
+    sunlight: {
+      text: "Prefers bright, indirect light. Can survive in low light but growth slows and variegation may fade.",
+      tags: ["Bright indirect", "Low light tolerant"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water once a week or when the top 2–3 cm of soil feels dry. Do not allow water to stand in the pot plate.",
+      tags: ["Indoor", "Weekly watering", "No standing water"]
+    },
+    soil: {
+      text: "Rich, well-draining potting mix with coco peat or perlite for aeration.",
+      tags: ["Potting mix", "Coco peat", "Perlite"],
+      manure: "Feed with liquid organic fertilizer or vermicompost once a month in growing season."
+    }
+  },
+
+  "areca-palm": {
+    name: "Areca Palm",
+    summary: "Graceful indoor palm that purifies air and loves bright filtered light.",
+    sunlight: {
+      text: "Bright, filtered light is best. Protect from harsh direct afternoon sun which can burn leaves.",
+      tags: ["Bright filtered light", "No harsh sun"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor / Semi-shade outdoor",
+      water: "Water 2–3 times a week in warm months to keep soil slightly moist, not soggy. Reduce frequency in winter.",
+      tags: ["Moist but not soggy", "Likes humidity"]
+    },
+    soil: {
+      text: "Loose, well-draining mix of garden soil, sand/coco peat and compost.",
+      tags: ["Garden soil", "Coco peat", "Compost"],
+      manure: "Give organic compost or slow-release fertilizer every 45–60 days during active growth."
+    }
+  },
+
+  "aloe-vera": {
+    name: "Aloe Vera",
+    summary: "Fleshy succulent known for its medicinal gel and easy care.",
+    sunlight: {
+      text: "Needs bright light and 3–4 hours of mild direct sun. In very hot summers, protect from harsh afternoon sun.",
+      tags: ["Bright light", "Mild direct sun"]
+    },
+    placement: {
+      indoorOutdoor: "Sunny window / Balcony",
+      water: "Water deeply but infrequently, about every 2–3 weeks. Let soil dry out completely between waterings.",
+      tags: ["Drought tolerant", "Do not overwater"]
+    },
+    soil: {
+      text: "Very well-draining sandy or succulent mix so roots never sit in water.",
+      tags: ["Sandy soil", "Succulent mix"],
+      manure: "Use very light feeding with cactus fertilizer or dilute organic fertilizer once in 2–3 months."
+    }
+  },
+
+  "jade-plant": {
+    name: "Jade Plant",
+    summary: "Succulent with thick leaves, considered a symbol of good luck and wealth.",
+    sunlight: {
+      text: "Prefers bright light and some direct morning sun. Too little light causes leggy weak growth.",
+      tags: ["Bright light", "Morning sun"]
+    },
+    placement: {
+      indoorOutdoor: "Sunny window / Balcony",
+      water: "Water thoroughly only when soil is completely dry, roughly every 2–3 weeks depending on climate.",
+      tags: ["Low water", "Avoid waterlogging"]
+    },
+    soil: {
+      text: "Gritty, well-draining mix with sand/perlite and very little organic matter.",
+      tags: ["Cactus mix", "Good drainage"],
+      manure: "Feed mildly with balanced liquid fertilizer once in 2–3 months during active growth."
+    }
+  },
+
+  "peace-lily": {
+    name: "Peace Lily",
+    summary: "Elegant indoor plant with white spathes, good for low to medium light areas.",
+    sunlight: {
+      text: "Grows best in bright, indirect light. Can handle low light but may flower less.",
+      tags: ["Bright indirect", "Low light tolerant"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Keep soil evenly moist; water about 1–2 times a week. Leaves drooping slightly is a sign it needs water.",
+      tags: ["Likes moist soil", "No standing water"]
+    },
+    soil: {
+      text: "Rich, loose, well-draining potting mix with good organic matter.",
+      tags: ["Potting mix", "High organic content"],
+      manure: "Apply balanced liquid fertilizer every 3–4 weeks in growing season for better blooms."
+    }
+  },
+
+  "spider-plant": {
+    name: "Spider Plant",
+    summary: "Popular hanging plant with arching leaves and baby plantlets.",
+    sunlight: {
+      text: "Bright, indirect light is ideal. Too much harsh sun can scorch leaf tips.",
+      tags: ["Bright indirect", "Avoid strong sun"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor / Shaded balcony",
+      water: "Water once or twice a week; keep soil lightly moist but not soggy.",
+      tags: ["Regular watering", "Avoid overwatering"]
+    },
+    soil: {
+      text: "Light, well-draining potting mix with compost and coco peat.",
+      tags: ["Potting mix", "Coco peat"],
+      manure: "Top-dress with vermicompost once in 4–6 weeks during growing months."
+    }
+  },
+
+  "zz-plant": {
+    name: "ZZ Plant",
+    summary: "Very tough indoor plant that tolerates neglect and low light.",
+    sunlight: {
+      text: "Low to medium indirect light is enough. Avoid strong, direct afternoon sun.",
+      tags: ["Low–medium light", "Indoor friendly"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water every 2–3 weeks, allowing the soil to dry out between waterings.",
+      tags: ["Low water need", "Do not overwater"]
+    },
+    soil: {
+      text: "Well-draining mix with plenty of aeration; avoid heavy compacted soil.",
+      tags: ["Well-draining", "Airy mix"],
+      manure: "Light feeding with balanced fertilizer once in 2–3 months is sufficient."
+    }
+  },
+
+  "rubber-plant": {
+    name: "Rubber Plant (Ficus elastica)",
+    summary: "Glossy-leaved indoor tree that can grow quite tall in pots.",
+    sunlight: {
+      text: "Bright, indirect light to gentle morning sun. Dark corners cause weak growth and leaf drop.",
+      tags: ["Bright light", "Morning sun ok"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor near window / Balcony shade",
+      water: "Water once a week when top soil is dry. Reduce in winter; avoid overwatering.",
+      tags: ["Weekly watering", "No soggy soil"]
+    },
+    soil: {
+      text: "Rich, well-draining mix of garden soil, sand and compost.",
+      tags: ["Garden soil", "Sand", "Compost"],
+      manure: "Add organic compost every 4–6 weeks during active growth for shiny leaves."
+    }
+  },
+
+  "ficus-benjamina": {
+    name: "Ficus Benjamina (Weeping Fig)",
+    summary: "Tree-like indoor/outdoor plant often grown as a decorative bush or bonsai.",
+    sunlight: {
+      text: "Bright, indirect light or filtered sunlight. Sudden change in light can cause leaf drop.",
+      tags: ["Bright filtered light", "Avoid big light changes"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor near bright window / Outdoor shade",
+      water: "Water when top layer of soil feels dry; usually once or twice a week depending on heat.",
+      tags: ["Regular watering", "Likes humidity"]
+    },
+    soil: {
+      text: "Well-draining mix with garden soil, sand and organic compost.",
+      tags: ["Garden soil", "Sand", "Compost"],
+      manure: "Feed with balanced organic fertilizer every 4–6 weeks in growing season."
+    }
+  },
+
+  "croton": {
+    name: "Croton",
+    summary: "Colourful foliage plant with variegated leaves, popular in Indian gardens.",
+    sunlight: {
+      text: "Needs bright light for best colors. Can take some direct sun, especially morning light.",
+      tags: ["Bright light", "Some direct sun"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Very bright window",
+      water: "Water 2–3 times a week, keeping soil slightly moist. Avoid complete drying out.",
+      tags: ["Likes moisture", "Regular watering"]
+    },
+    soil: {
+      text: "Loose, fertile, well-draining soil with compost.",
+      tags: ["Fertile soil", "Compost rich"],
+      manure: "Apply organic compost or NPK once every 4–6 weeks for vibrant foliage."
+    }
+  },
+
+  "song-of-india": {
+    name: "Song of India (Dracaena reflexa)",
+    summary: "Variegated dracaena with yellow-green leaves, used as indoor and balcony plant.",
+    sunlight: {
+      text: "Prefers bright, filtered light. Too little light reduces variegation.",
+      tags: ["Bright filtered", "Avoid harsh sun"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor near window / Shaded balcony",
+      water: "Water once or twice a week, allowing the top soil to dry slightly between waterings.",
+      tags: ["Moderate water", "No waterlogging"]
+    },
+    soil: {
+      text: "Well-draining mix with garden soil, sand and compost.",
+      tags: ["Well-draining", "Organic matter"],
+      manure: "Give balanced fertilizer once in 4–6 weeks during active growth."
+    }
+  },
+
+  "dracaena-marginata": {
+    name: "Dracaena Marginata",
+    summary: "Slender cane plant with narrow leaves, good for corners and offices.",
+    sunlight: {
+      text: "Bright, indirect light is best. Can tolerate low light but grows slower.",
+      tags: ["Bright indirect", "Low light tolerant"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water once a week; let top soil dry slightly between waterings.",
+      tags: ["Moderate watering", "No soggy soil"]
+    },
+    soil: {
+      text: "Light, well-draining potting mix with compost and coco peat.",
+      tags: ["Potting mix", "Coco peat"],
+      manure: "Feed with liquid fertilizer once every 4–6 weeks in growing season."
+    }
+  },
+
+  "syngonium": {
+    name: "Syngonium (Arrowhead Vine)",
+    summary: "Climbing or trailing plant with arrow-shaped leaves, common indoors.",
+    sunlight: {
+      text: "Bright, indirect light is ideal. Direct sun may scorch tender leaves.",
+      tags: ["Bright indirect", "No direct sun"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor / Shaded balcony",
+      water: "Water 1–2 times per week, keeping soil lightly moist but not soggy.",
+      tags: ["Likes moisture", "Avoid overwatering"]
+    },
+    soil: {
+      text: "Loose, well-draining mix rich in organic matter.",
+      tags: ["Organic rich", "Well-draining"],
+      manure: "Use vermicompost or liquid organic feed once a month."
+    }
+  },
+
+  "aglaonema-red": {
+    name: "Aglaonema (Chinese Evergreen) – Red",
+    summary: "Colorful indoor foliage plant with red and green leaves.",
+    sunlight: {
+      text: "Low to medium indirect light; too much sun can fade or burn leaves.",
+      tags: ["Low–medium light", "Indoor friendly"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water when top soil feels dry, roughly once a week. Avoid leaving roots in water.",
+      tags: ["Moderate watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Loose, well-draining mix with compost and coco peat.",
+      tags: ["Potting mix", "Coco peat"],
+      manure: "Feed lightly with balanced fertilizer once in 4–6 weeks in growing season."
+    }
+  },
+
+  "philodendron-heart": {
+    name: "Philodendron (Heart Leaf)",
+    summary: "Vining indoor plant with heart-shaped leaves, ideal for hanging pots.",
+    sunlight: {
+      text: "Bright, indirect light is ideal; survives in medium light too.",
+      tags: ["Bright indirect", "Medium light ok"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor",
+      water: "Water once a week or when top soil feels dry. Mist occasionally in dry climates.",
+      tags: ["Moderate watering", "Likes humidity"]
+    },
+    soil: {
+      text: "Rich, well-draining potting mix with coco peat and compost.",
+      tags: ["Potting mix", "Compost"],
+      manure: "Apply organic fertilizer once a month during active growth."
+    }
+  },
+
+  "monstera-deliciosa": {
+    name: "Monstera Deliciosa",
+    summary: "Trendy indoor plant with large split leaves, needs support as it grows.",
+    sunlight: {
+      text: "Bright, indirect light; avoid strong direct sun to prevent leaf burn.",
+      tags: ["Bright indirect", "No harsh sun"]
+    },
+    placement: {
+      indoorOutdoor: "Indoor near bright window",
+      water: "Water once a week or when top few cm of soil feel dry. Needs slightly moist soil.",
+      tags: ["Moist but not soggy", "Regular watering"]
+    },
+    soil: {
+      text: "Chunky, well-draining mix with coco chips, perlite and compost.",
+      tags: ["Aroid mix", "Good drainage"],
+      manure: "Feed with balanced liquid fertilizer every 3–4 weeks in growing season."
+    }
+  },
+
+  "hibiscus-red": {
+    name: "Red Hibiscus",
+    summary: "Flowering shrub with large red blooms, loved for puja and garden color.",
+    sunlight: {
+      text: "Needs at least 4–6 hours of direct sunlight daily for good flowering.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor",
+      water: "Water 3–4 times a week in hot weather; reduce in winter but do not let it dry completely.",
+      tags: ["Regular watering", "Likes moisture"]
+    },
+    soil: {
+      text: "Fertile, well-draining garden soil with organic matter.",
+      tags: ["Garden soil", "Compost rich"],
+      manure: "Add compost or well-rotted manure every 4 weeks; use phosphorus-rich fertilizer for more blooms."
+    }
+  },
+
+  "desi-rose": {
+    name: "Desi Rose",
+    summary: "Fragrant traditional Indian rose, ideal for garlands and puja.",
+    sunlight: {
+      text: "Requires 4–6 hours of direct sunlight for healthy growth and flowering.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water every 2–3 days in summer, allowing top soil to dry slightly between waterings.",
+      tags: ["Regular watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Well-draining garden soil with sand and plenty of compost.",
+      tags: ["Loamy soil", "Compost rich"],
+      manure: "Feed with a rose fertilizer or organic compost every 3–4 weeks during flowering season."
+    }
+  },
+
+  "jasmine-malli": {
+    name: "Jasmine (Malli)",
+    summary: "Highly aromatic flowering climber/shrub used for gajras and puja.",
+    sunlight: {
+      text: "Needs 4–5 hours of direct sunlight for abundant flowering.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water 3–4 times a week in hot months; keep soil lightly moist.",
+      tags: ["Likes moisture", "No standing water"]
+    },
+    soil: {
+      text: "Well-draining soil with garden soil, sand and organic compost.",
+      tags: ["Garden soil", "Compost"],
+      manure: "Add organic manure or compost every month during flowering season."
+    }
+  },
+
+  "marigold-genda": {
+    name: "Marigold (Genda)",
+    summary: "Easy annual flowering plant widely used in festivals and decorations.",
+    sunlight: {
+      text: "Prefers full sun for compact growth and heavy flowering.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water every 2–3 days; soil should be kept moist but not soggy.",
+      tags: ["Regular watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Fertile, well-draining garden soil with compost.",
+      tags: ["Garden soil", "Compost rich"],
+      manure: "Apply organic fertilizer or compost at planting and once again mid-season."
+    }
+  },
+
+  "bougainvillea": {
+    name: "Bougainvillea",
+    summary: "Colorful, drought-tolerant climber ideal for walls and terraces.",
+    sunlight: {
+      text: "Needs full sun (5–6 hours) for good bract color and flowering.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water deeply but infrequently; let soil dry between waterings. Too much water reduces blooms.",
+      tags: ["Drought tolerant", "Low water need"]
+    },
+    soil: {
+      text: "Slightly sandy, well-draining soil; avoids heavy clay.",
+      tags: ["Sandy loam", "Good drainage"],
+      manure: "Light feeding with low-nitrogen fertilizer every 6–8 weeks during flowering season."
+    }
+  },
+
+  "ixora": {
+    name: "Ixora (Rugmini)",
+    summary: "Shrub with clusters of small bright flowers, popular in South India.",
+    sunlight: {
+      text: "Thrives in full sun to light shade, with better flowering in more sun.",
+      tags: ["Sun–partial shade", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water 3–4 times a week in summer, keeping soil moist but not soggy.",
+      tags: ["Likes moisture", "Regular watering"]
+    },
+    soil: {
+      text: "Slightly acidic, well-draining soil rich in organic matter.",
+      tags: ["Acidic soil", "Organic rich"],
+      manure: "Use compost plus a phosphorus-rich fertilizer once a month during flowering season."
+    }
+  },
+
+  "curry-leaf": {
+    name: "Curry Leaf Plant",
+    summary: "Aromatic leaves used daily in Indian cooking, best grown in sun.",
+    sunlight: {
+      text: "Needs at least 4–6 hours of direct sunlight for dense leafy growth.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water 2–3 times a week; allow top soil to dry slightly between waterings.",
+      tags: ["Moderate watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Loamy, well-draining soil with compost and a bit of sand.",
+      tags: ["Loamy soil", "Compost"],
+      manure: "Give organic compost or cow manure every 4–6 weeks during growing season."
+    }
+  },
+
+  "mint-pudina": {
+    name: "Mint (Pudina)",
+    summary: "Fast-spreading aromatic herb used in chutneys and drinks.",
+    sunlight: {
+      text: "Prefers bright light with a few hours of mild sun; can handle partial shade in hot summers.",
+      tags: ["Bright light", "Partial shade"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Balcony",
+      water: "Keep soil evenly moist; water 3–4 times a week or daily in very hot weather.",
+      tags: ["Likes moist soil", "Frequent watering"]
+    },
+    soil: {
+      text: "Rich, well-draining soil with plenty of compost.",
+      tags: ["Fertile soil", "Compost rich"],
+      manure: "Apply organic compost every 3–4 weeks to encourage fresh leafy growth."
+    }
+  },
+
+  "coriander-dhaniya": {
+    name: "Coriander (Dhaniya)",
+    summary: "Soft leafy herb used as garnish and in cooking, usually grown as a quick crop.",
+    sunlight: {
+      text: "Needs 3–4 hours of direct sun or bright light; too much harsh heat can make it bolt quickly.",
+      tags: ["Sun–bright light", "Cooler weather friendly"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Balcony",
+      water: "Water lightly but regularly to keep soil moist, especially in shallow pots.",
+      tags: ["Regular light watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Loose, fertile soil with good drainage, enriched with compost.",
+      tags: ["Loose soil", "Organic rich"],
+      manure: "Mix in compost at sowing; give light liquid feed once in 2 weeks."
+    }
+  },
+
+  "ajwain-plant": {
+    name: "Ajwain Leaf Plant",
+    summary: "Thick aromatic leaves used in home remedies and pakoras.",
+    sunlight: {
+      text: "Prefers bright light with a few hours of gentle sun; strong sun can scorch leaves in small pots.",
+      tags: ["Bright light", "Mild sun"]
+    },
+    placement: {
+      indoorOutdoor: "Balcony / Sunny window",
+      water: "Water when the top soil feels dry; usually 2–3 times a week.",
+      tags: ["Moderate watering", "Avoid overwatering"]
+    },
+    soil: {
+      text: "Well-draining soil with equal parts garden soil, sand and compost.",
+      tags: ["Garden soil", "Sand", "Compost"],
+      manure: "Top-dress with compost once a month for lush growth."
+    }
+  },
+
+  "coleus": {
+    name: "Coleus",
+    summary: "Colorful foliage plant grown for its patterned leaves rather than flowers.",
+    sunlight: {
+      text: "Bright, indirect light or partial shade; direct harsh sun can fade colors.",
+      tags: ["Bright indirect", "Partial shade"]
+    },
+    placement: {
+      indoorOutdoor: "Shaded balcony / Bright indoor spot",
+      water: "Keep soil consistently moist but not waterlogged; water 2–3 times a week.",
+      tags: ["Likes moisture", "No soggy soil"]
+    },
+    soil: {
+      text: "Light, fertile, well-draining soil with compost.",
+      tags: ["Fertile soil", "Compost"],
+      manure: "Use organic fertilizer every 3–4 weeks for vivid leaf colors."
+    }
+  },
+
+  "banana-plant": {
+    name: "Banana Plant",
+    summary: "Large tropical plant grown for bananas or ornamental foliage in spacious gardens.",
+    sunlight: {
+      text: "Needs full sun for vigorous growth and fruiting.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor ground / Large pot",
+      water: "Water regularly to keep soil moist, especially in hot months.",
+      tags: ["High water need", "Moist soil"]
+    },
+    soil: {
+      text: "Rich, deep, well-draining soil with lots of organic matter.",
+      tags: ["Fertile soil", "Organic rich"],
+      manure: "Add generous compost or well-rotted manure every month during active growth."
+    }
+  },
+
+  "papaya-plant": {
+    name: "Papaya Plant",
+    summary: "Fast-growing fruit tree suitable for warm Indian climates.",
+    sunlight: {
+      text: "Requires full sun for good fruit set and sweetness.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor ground / Very large pot",
+      water: "Water regularly, keeping soil moist but not soggy, especially in fruiting stage.",
+      tags: ["Regular watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Light, well-draining, fertile soil with compost.",
+      tags: ["Fertile soil", "Good drainage"],
+      manure: "Apply compost and balanced fertilizer every 4–6 weeks during growing season."
+    }
+  },
+
+  "lemon-plant": {
+    name: "Lemon (Nimbu) Plant",
+    summary: "Popular citrus grown in pots and ground for fresh lemons.",
+    sunlight: {
+      text: "Needs 4–6 hours of direct sun for good flowering and fruiting.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water regularly, allowing top soil to dry slightly between waterings.",
+      tags: ["Moderate watering", "No standing water"]
+    },
+    soil: {
+      text: "Well-draining, slightly acidic soil with compost and sand.",
+      tags: ["Sandy loam", "Compost"],
+      manure: "Feed with citrus fertilizer or organic manure every 4–6 weeks during active growth."
+    }
+  },
+
+  "chilli-plant": {
+    name: "Chilli (Mirchi) Plant",
+    summary: "Compact plant producing green and red chillies, easy for kitchen gardens.",
+    sunlight: {
+      text: "Prefers full sun for heavy flowering and fruiting.",
+      tags: ["Full sun", "Outdoor"]
+    },
+    placement: {
+      indoorOutdoor: "Outdoor pot / Ground",
+      water: "Water 2–3 times a week; keep soil lightly moist, not soggy.",
+      tags: ["Moderate watering", "No waterlogging"]
+    },
+    soil: {
+      text: "Loose, fertile soil with compost and some sand.",
+      tags: ["Loamy soil", "Compost"],
+      manure: "Use organic compost and a balanced fertilizer every 3–4 weeks for good yield."
+    }
+  }
+};
+
+
+    
 
     // 2. DOM elements
     const scannerSection = document.getElementById("scanner-section");
