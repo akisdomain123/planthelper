@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Plant Care QR Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- QR scanner library -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --card-bg: #ffffff;
+      --primary: #2e7d32;
+      --primary-soft: #e0f2e9;
+      --text-main: #1b1f1b;
+      --text-muted: #6b726b;
+      --radius-xl: 18px;
+      --shadow-soft: 0 14px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #e8f5e9, #f4f7f2 55%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 30px;
+      padding: 20px 18px 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding: 26px 26px 28px;
+      }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #a5d6a7, #2e7d32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(46, 125, 50, 0.35);
+    }
+
+    .logo-text-title {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      font-size: 20px;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    main {
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 16px 14px 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 18px 18px 20px;
+      }
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Scanner section */
+    #scanner-section.hidden,
+    #plant-section.hidden {
+      display: none;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e0e6dd;
+    }
+
+    #reader video {
+      border-radius: 16px;
+    }
+
+    .helper {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #f0f4ed;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .helper span.emoji {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .hint-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Plant section */
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      border: none;
+      background: #f0f4ed;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .back-btn:hover {
+      background: #e3ebdd;
+      transform: translateY(-1px);
+    }
+
+    .plant-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .plant-tagline {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .info-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .info-card {
+      border-radius: 16px;
+      background: #f7faf5;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at top right, rgba(165,214,167,0.28), transparent 55%);
+      opacity: 0.8;
+    }
+
+    .info-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .info-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #e0f2e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .info-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-body {
+      font-size: 11px;
+      color: var(--text-muted);
+      z-index: 1;
+    }
+
+    .chip-row {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(46, 125, 50, 0.08);
+      color: var(--text-main);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Small tweaks for html5-qrcode built-in UI */
+    #reader__scan_region {
+      border-radius: 12px !important;
+    }
+
+    .html5-qrcode-element {
+      border-radius: 999px !important;
+      font-size: 11px !important;
+      padding: 5px 10px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">🌱</div>
+        <div>
+          <div class="logo-text-title">Plant Care</div>
+          <div class="logo-text-sub">Scan a pot · Get care tips</div>
+        </div>
+      </div>
+      <div class="pill">QR powered care</div>
+    </header>
+
+    <main>
+      <!-- Scanner Section -->
+      <section id="scanner-section" class="card">
+        <div class="section-title">
+          👇 Scan plant QR code
+        </div>
+        <div class="section-subtitle">
+          Point your camera at the QR sticker on the pot. We’ll detect the plant and show you exactly how to care for it.
+        </div>
+
+        <div id="reader"></div>
+
+        <div class="helper">
+          <span class="emoji">💡</span>
+          <div>
+            Hold your phone steady and make sure the QR code fits inside the square.  
+            If the camera doesn’t open, check browser permissions.
+          </div>
+        </div>
+
+        <div class="hint-row">
+          <span>Works best in good lighting.</span>
+          <span>Powered by your device camera.</span>
+        </div>
+      </section>
+
+      <!-- Plant Detail Section -->
+      <section id="plant-section" class="card hidden">
+        <div class="top-row">
+          <button class="back-btn" id="back-btn">
+            ← Scan another
+          </button>
+          <div class="plant-tagline" id="plant-id-display"></div>
+        </div>
+
+        <div class="plant-name" id="plant-name"></div>
+        <div class="plant-tagline" id="plant-summary"></div>
+
+        <div class="info-grid">
+          <!-- Sunlight -->
+          <div class="info-card">
+            <div class="info-header">
+              <div class="info-icon">☀️</div>
+              <div class="info-title">Sunlight</div>
+            </div>
+            <div class="info-body" id="sunlight-text"></div>
+            <div class="chip-row" id="sunlight-chips"></div>
+          </div>
+
+          <!-- Indoor / Outdoor + Water -->
+          <div class="info-card">
+            <div class="info-header">
+              <div class="info-icon">💧</div>
+              <div class="info-title">Water & Placement</div>
+            </div>
+            <div class="info-body" id="water-text"></div>
+            <div class="chip-row" id="placement-chips"></div>
+          </div>
+
+          <!-- Soil & Manure -->
+          <div class="info-card">
+            <div class="info-header">
+              <div class="info-icon">🌿</div>
+              <div class="info-title">Soil & Manure</div>
+            </div>
+            <div class="info-body" id="soil-text"></div>
+            <div class="chip-row" id="soil-chips"></div>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          Always adjust slightly based on your local climate and how the plant looks.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 1. Example plant data
+    // Your QR code should contain one of these keys, e.g. "snake-plant"
+    const PLANT_DATA = {
+      "snake-plant": {
+        name: "Snake Plant",
+        summary: "Super hardy plant that thrives on low maintenance.",
+        sunlight: {
+          text: "Bright, indirect light is ideal, but snake plants tolerate low light. Avoid harsh midday sun through glass.",
+          tags: ["Low–medium light", "Bright indirect ok"]
+        },
+        placement: {
+          indoorOutdoor: "Indoor",
+          water: "Water lightly every 2–3 weeks. Let the soil dry out completely between waterings. In winter, reduce even more.",
+          tags: ["Indoor", "Drought tolerant", "Do not overwater"]
+        },
+        soil: {
+          text: "Well-draining, sandy or cactus potting mix. Make sure the pot has a drainage hole.",
+          tags: ["Cactus mix", "Good drainage"],
+          manure: "Use a balanced liquid fertilizer at half strength once a month during growing season (spring/summer)."
+        }
+      },
+      "money-plant": {
+        name: "Money Plant (Pothos)",
+        summary: "Fast-growing trailing vine, very forgiving and beginner friendly.",
+        sunlight: {
+          text: "Prefers bright, indirect light. Can survive in low light but growth will slow and variegation may fade.",
+          tags: ["Bright indirect", "Low light tolerant"]
+        },
+        placement: {
+          indoorOutdoor: "Indoor",
+          water: "Water once a week or when top 2–3 cm of soil feels dry. Do not let the plant sit in standing water.",
+          tags: ["Indoor", "Weekly watering"]
+        },
+        soil: {
+          text: "Rich, well-draining general-purpose potting soil with some coco peat/perlite for aeration.",
+          tags: ["Potting mix", "Coco peat", "Perlite"],
+          manure: "Organic vermicompost or seaweed fertilizer once a month in the growing season."
+        }
+      },
+      "areca-palm": {
+        name: "Areca Palm",
+        summary: "Air-purifying palm that loves bright filtered light and consistent moisture.",
+        sunlight: {
+          text: "Bright, filtered light. Avoid direct harsh afternoon sun which can scorch leaves.",
+          tags: ["Bright filtered", "No harsh sun"]
+        },
+        placement: {
+          indoorOutdoor: "Indoor / Semi-shade outdoor",
+          water: "Water 2–3 times a week in warm months, keeping soil lightly moist but not soggy. Reduce in cooler months.",
+          tags: ["Indoor or shaded outdoor", "Moist but not soggy"]
+        },
+        soil: {
+          text: "Loose, well-draining soil rich in organic matter. Mix garden soil, coco peat, and compost.",
+          tags: ["Garden soil", "Coco peat", "Compost"],
+          manure: "Organic manure or compost every 45–60 days during active growth."
+        }
+      }
+    };
+
+    // 2. DOM elements
+    const scannerSection = document.getElementById("scanner-section");
+    const plantSection   = document.getElementById("plant-section");
+    const backBtn        = document.getElementById("back-btn");
+
+    const plantNameEl    = document.getElementById("plant-name");
+    const plantSummaryEl = document.getElementById("plant-summary");
+    const plantIdDisplay = document.getElementById("plant-id-display");
+
+    const sunlightTextEl  = document.getElementById("sunlight-text");
+    const sunlightChipsEl = document.getElementById("sunlight-chips");
+    const waterTextEl     = document.getElementById("water-text");
+    const placementChipsEl= document.getElementById("placement-chips");
+    const soilTextEl      = document.getElementById("soil-text");
+    const soilChipsEl     = document.getElementById("soil-chips");
+
+    let html5QrcodeScanner;
+
+    // 3. Initialize scanner
+    function initScanner() {
+      if (html5QrcodeScanner) {
+        html5QrcodeScanner.clear().catch(() => {});
+      }
+
+      html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        {
+          fps: 10,
+          qrbox: 220,
+          rememberLastUsedCamera: true,
+          showTorchButtonIfSupported: true
+        },
+        /* verbose= */ false
+      );
+
+      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+      const plantId = (decodedText || "").trim();
+      const plant = PLANT_DATA[plantId];
+
+      if (!plant) {
+        alert("QR scanned, but plant ID not found: \"" + plantId + "\".\n\nAdd this ID to PLANT_DATA in the code or update your QR.");
+        return;
+      }
+
+      // Stop the scanner once we have a successful scan
+      if (html5QrcodeScanner) {
+        html5QrcodeScanner.clear().catch(() => {});
+      }
+
+      showPlantDetails(plantId, plant);
+    }
+
+    function onScanFailure(error) {
+      // Called repeatedly on failure; we usually don't need to spam the user.
+      // Can log to console if debugging:
+      // console.warn(error);
+    }
+
+    // 4. Render plant details
+    function showPlantDetails(plantId, plant) {
+      scannerSection.classList.add("hidden");
+      plantSection.classList.remove("hidden");
+
+      plantNameEl.textContent    = plant.name;
+      plantSummaryEl.textContent = plant.summary || "";
+      plantIdDisplay.textContent = "QR: " + plantId;
+
+      // Sunlight
+      sunlightTextEl.textContent = plant.sunlight.text;
+      sunlightChipsEl.innerHTML  = "";
+      (plant.sunlight.tags || []).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = tag;
+        sunlightChipsEl.appendChild(span);
+      });
+
+      // Water & placement
+      waterTextEl.textContent = plant.placement.water;
+      placementChipsEl.innerHTML = "";
+      if (plant.placement.indoorOutdoor) {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = plant.placement.indoorOutdoor;
+        placementChipsEl.appendChild(span);
+      }
+      (plant.placement.tags || []).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = tag;
+        placementChipsEl.appendChild(span);
+      });
+
+      // Soil & manure
+      const soilFullText = plant.soil.text + (plant.soil.manure ? " Manure: " + plant.soil.manure : "");
+      soilTextEl.textContent = soilFullText;
+      soilChipsEl.innerHTML = "";
+      (plant.soil.tags || []).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = tag;
+        soilChipsEl.appendChild(span);
+      });
+    }
+
+    // 5. Back button to rescan
+    backBtn.addEventListener("click", () => {
+      plantSection.classList.add("hidden");
+      scannerSection.classList.remove("hidden");
+      initScanner();
+    });
+
+    // 6. Start scanner on load
+    window.addEventListener("load", () => {
+      initScanner();
+    });
+  </script>
+</body>
+</html>
